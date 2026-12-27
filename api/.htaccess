@@ -1,0 +1,7 @@
+# Block direct web access to credentials / local database files.
+<Files "config.php">
+Require all denied
+</Files>
+<FilesMatch "\.(sqlite|db)$">
+Require all denied
+</FilesMatch>

@@ -35,6 +35,16 @@ py backend\server.py
   via `file://` or a static host) it falls back to `data/products.json` and
   the previous browser-local checkout behaviour.
 
+## Deploy on RegisterDomain.co.za — Basic Web Hosting (R59/mo, PHP/MySQL)
+
+The project now also runs on plain shared cPanel hosting (no Laravel/Composer):
+
+1. In cPanel → **MySQL® Databases**: create a database + user, set a strong password, grant ALL on that database. (Set PHP 8.2+ in MultiPHP Manager if needed.)
+2. Upload the project files to `public_html` — **except** `.git/`, `backend\store.db` and any `api\config.php`/`api\store.sqlite` (never upload credentials/DB files). The Python `backend\` folder is only for local/Python-hosting use; the PHP `api\` backend is used on cPanel.
+3. Copy `api\config.sample.php` → `api\config.php`; fill DB_DRIVER=`mysql`, DB name/user/password, a strong `ADMIN_PASS`, and a random `INSTALL_KEY`.
+4. Visit `https://YOURDOMAIN/api/install.php?key=YOUR_INSTALL_KEY` once — creates tables, seeds all 550 products, creates the admin — **then delete `api\install.php`**.
+5. Open `https://YOURDOMAIN/admin.html` and log in. `.htaccess` routes `/api/*` to `api\index.php` and `/admin` to the panel.
+
 ## What's inside
 
 | File | Original equivalent |

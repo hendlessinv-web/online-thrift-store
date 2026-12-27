@@ -1,6 +1,9 @@
-# Backend database — contains admin password hash + session tokens. Never commit.
+# Backend databases + PHP config — contain admin password hash, sessions, DB credentials. Never commit.
 backend/store.db
 backend/store.db-journal
+api/config.php
+api/store.sqlite
+api/store.sqlite-journal
 __pycache__/
 *.pyc
 Thumbs.db

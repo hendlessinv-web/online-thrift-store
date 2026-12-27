@@ -1,0 +1,11 @@
+# RegisterDomain cPanel (Apache) routing — upload this file to public_html root.
+Options -Indexes
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^admin$ admin.html [L]
+RewriteRule ^api/ api/index.php [L,QSA]
+</IfModule>
+# Never serve database files or VCS internals if uploaded by mistake
+<FilesMatch "(store\.db|store\.sqlite|\.git.*)$">
+Require all denied
+</FilesMatch>

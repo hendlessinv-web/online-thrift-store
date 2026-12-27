@@ -138,8 +138,7 @@ class H(BaseHTTPRequestHandler):
             for r in rows: r["customer"] = json.loads(r["customer"] or "{}"); r["items"] = json.loads(r["items"] or "[]")
             return self.send_json(200, rows)
         if path == "/admin":
-            p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "admin.html")
-            return self.serve_file(p)
+            return self.serve_file(os.path.join(ROOT, "admin.html"))
         m = re.match(r"^/api/products/(\d+)$", path)
         if m:
             con = db(); r = con.execute("SELECT * FROM products WHERE id=?", (int(m.group(1)),)).fetchone(); con.close()
