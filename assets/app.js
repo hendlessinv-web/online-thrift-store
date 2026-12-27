@@ -319,11 +319,77 @@ function initInfo(){
 function initAccount(){
   const user=JSON.parse(localStorage.getItem('ots_user')||'null');
   const box=$('#account-box');
-  if(user){box.innerHTML=`<h2>Hello, ${esc(user.name||user.email)}</h2><p>Signed in (demo clone — no server account exists).</p><p><a href="wishlist.html">My wishlist</a> · <a href="cart.html">My cart</a></p><button class="btn light" onclick="localStorage.removeItem('ots_user');location.reload()">LOG OUT</button>`;return;}
-  box.innerHTML=`<div class="two" style="padding:0"><form class="panel fields" onsubmit="login(event)"><h3>LOGIN</h3><label class="req">Email</label><input required type="email" id="li-email"><label class="req">Password</label><input required type="password" id="li-pass"><br><button class="btn" style="margin-top:14px">LOG IN</button></form>
-  <form class="panel fields" onsubmit="register(event)"><h3>REGISTER</h3><label>First name</label><input id="rg-name"><label class="req">Email</label><input required type="email" id="rg-email"><label class="req">Password</label><input required type="password" id="rg-pass"><br><button class="btn rose" style="margin-top:14px">REGISTER</button><p style="font-size:13px;color:#777">Demo clone: accounts are stored only in this browser.</p></form></div>`;
-  window.login=e=>{e.preventDefault();localStorage.setItem('ots_user',JSON.stringify({email:$('#li-email').value}));location.reload();};
-  window.register=e=>{e.preventDefault();localStorage.setItem('ots_user',JSON.stringify({name:$('#rg-name').value,email:$('#rg-email').value}));location.reload();};
+  if(user){box.innerHTML=`<h2>Hello, ${esc(user.name||user.email)}</h2><p>Signed in (demo clone — customer accounts are stored in this browser only).</p><p><a href="wishlist.html">My wishlist</a> · <a href="cart.html">My cart</a></p><button class="btn light" onclick="localStorage.removeItem('ots_user');location.reload()">LOG OUT</button>`;return;}
+  // Browser-local customer accounts (demo). Passwords stored as a salted hash (email as salt) — never plain text.
+  const accounts=()=>JSON.parse(localStorage.getItem('ots_accounts')||'[]');
+  const saveAccounts=a=>localStorage.setItem('ots_accounts',JSON.stringify(a));
+  const hashPass=(email,pw)=>{const s=(email||'').toLowerCase().trim()+'::'+pw;let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return 'h'+h.toString(36);};
+  const passField=(id,attrs='',req=true)=>`<span class="pass-wrap"><input ${req?'required':''} type="password" id="${id}" ${attrs} autocomplete="off"><button type="button" class="pass-toggle" onclick="togglePass('${id}',this)" aria-label="Show password" aria-pressed="false">Show</button></span>`;
+  // Password policy: 8+ chars, upper + lower case, a number, and a symbol (register/reset only; login unchanged)
+  const PASS_RULES=[[/.{8,}/,'At least 8 characters'],[/[A-Z]/,'One uppercase letter'],[/[a-z]/,'One lowercase letter'],[/\d/,'One number'],[/[^A-Za-z0-9]/,'One symbol (!@#$%^&*)']];
+  const passErrors=pw=>PASS_RULES.filter(([re])=>!re.test(pw)).map(([,label])=>label);
+  const passChecklist=id=>`<ul class="pass-rules" id="${id}">${PASS_RULES.map(([,label],i)=>`<li data-rule="${i}">✗ ${label}</li>`).join('')}</ul>`;
+  window.updatePassChecklist=(inputId,listId)=>{const inp=document.getElementById(inputId),list=document.getElementById(listId);if(!inp||!list)return;const pw=inp.value;[...list.children].forEach((li,i)=>{const ok=PASS_RULES[i][0].test(pw);li.className=ok?'ok':'';li.textContent=(ok?'✓ ':'✗ ')+PASS_RULES[i][1];});};
+  window.togglePass=(id,btn)=>{const inp=document.getElementById(id);if(!inp)return;const show=inp.type==='password';inp.type=show?'text':'password';btn.textContent=show?'Hide':'Show';btn.setAttribute('aria-label',show?'Hide password':'Show password');btn.setAttribute('aria-pressed',String(show));inp.focus();};
+  box.innerHTML=`<div class="two" style="padding:0">
+  <form class="panel fields" onsubmit="login(event)"><h3>LOGIN</h3>
+    <label class="req">Email</label><input required type="email" id="li-email" autocomplete="email">
+    <label class="req">Password</label>${passField('li-pass','autocomplete="current-password"')}
+    <div id="li-msg" class="form-msg" role="alert"></div>
+    <button class="btn" style="margin-top:14px">LOG IN</button>
+    <div style="margin-top:12px"><button type="button" class="link-btn" onclick="toggleForgot()">Forgot your password?</button></div>
+    <div id="forgot-box" style="display:none;border-top:1px solid var(--line);margin-top:14px;padding-top:8px">
+      <b style="font-size:14px">Reset your password</b>
+      <label class="req">Account email</label><input type="email" id="fp-email" placeholder="you@example.com">
+      <div id="fp-step1"><button type="button" class="btn light" style="margin-top:10px;padding:9px 16px" onclick="forgotStep1()">CONTINUE</button></div>
+      <div id="fp-step2" style="display:none">
+        <label class="req">New password</label>${passField('fp-new','oninput="updatePassChecklist(\'fp-new\',\'fp-rules\')"',false)}${passChecklist('fp-rules')}
+        <label class="req">Confirm new password</label>${passField('fp-confirm','',false)}
+        <button type="button" class="btn rose" style="margin-top:10px;padding:9px 16px" onclick="forgotStep2()">SET NEW PASSWORD</button>
+      </div>
+      <div id="fp-msg" class="form-msg" role="alert"></div>
+      <p style="font-size:12px;color:#888">Demo reset: this changes the password stored in this browser only — no email is sent (the clone has no mail server).</p>
+    </div>
+  </form>
+  <form class="panel fields" onsubmit="register(event)"><h3>REGISTER</h3>
+    <label>First name</label><input id="rg-name">
+    <label class="req">Email</label><input required type="email" id="rg-email" autocomplete="email">
+    <label class="req">Password</label>${passField('rg-pass','oninput="updatePassChecklist(\'rg-pass\',\'rg-rules\')" autocomplete="new-password"')}${passChecklist('rg-rules')}
+    <div id="rg-msg" class="form-msg" role="alert"></div>
+    <button class="btn rose" style="margin-top:14px">REGISTER</button>
+    <p style="font-size:13px;color:#777">Demo clone: accounts are stored only in this browser.</p></form></div>`;
+  window.toggleForgot=()=>{const b=$('#forgot-box');const open=b.style.display!=='none';b.style.display=open?'none':'block';if(!open){const em=$('#fp-email');em.value=$('#li-email').value||'';em.focus();}};
+  window.login=e=>{
+    e.preventDefault();
+    const email=$('#li-email').value.trim().toLowerCase(),pw=$('#li-pass').value,msg=$('#li-msg');
+    const acc=accounts().find(a=>a.email===email);
+    if(acc&&acc.passHash!==hashPass(email,pw)){msg.textContent='Incorrect password for this account. Use “Forgot your password?” below to reset it.';return;}
+    localStorage.setItem('ots_user',JSON.stringify({name:acc?acc.name:'',email}));location.reload();
+  };
+  window.register=e=>{
+    e.preventDefault();
+    const email=$('#rg-email').value.trim().toLowerCase(),pw=$('#rg-pass').value,name=$('#rg-name').value.trim(),msg=$('#rg-msg');
+    const errs=passErrors(pw);if(errs.length){msg.textContent='Password needs: '+errs.join(', ')+'.';return;}
+    const list=accounts(),ex=list.find(a=>a.email===email);
+    if(ex){ex.name=name||ex.name;ex.passHash=hashPass(email,pw);}else list.push({name,email,passHash:hashPass(email,pw)});
+    saveAccounts(list);
+    localStorage.setItem('ots_user',JSON.stringify({name,email}));location.reload();
+  };
+  window.forgotStep1=()=>{
+    const email=$('#fp-email').value.trim().toLowerCase(),msg=$('#fp-msg');
+    if(!email){msg.textContent='Enter the email you registered with.';return;}
+    if(!accounts().some(a=>a.email===email)){msg.textContent='No account with that email on this device. Register first, or check the spelling.';$('#fp-step2').style.display='none';return;}
+    msg.textContent='';$('#fp-step2').style.display='block';$('#fp-new')?.focus();
+  };
+  window.forgotStep2=()=>{
+    const email=$('#fp-email').value.trim().toLowerCase(),a=$('#fp-new').value,b=$('#fp-confirm').value,msg=$('#fp-msg');
+    const errs=passErrors(a);if(errs.length){msg.textContent='New password needs: '+errs.join(', ')+'.';return;}
+    if(a!==b){msg.textContent='Passwords do not match.';return;}
+    const list=accounts(),acc=list.find(x=>x.email===email);if(!acc){msg.textContent='No account with that email on this device.';return;}
+    acc.passHash=hashPass(email,a);saveAccounts(list);
+    msg.textContent='Password updated — you can now log in with your new password.';
+    $('#li-email').value=email;
+  };
 }
 document.addEventListener('DOMContentLoaded',async()=>{
   await loadData();

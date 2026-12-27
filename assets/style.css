@@ -95,6 +95,15 @@ table.cart img{width:64px;height:84px;object-fit:contain;background:#f4f1ec;padd
 form.fields label{display:block;font-size:13px;margin:12px 0 5px;color:#444}
 form.fields input,form.fields select,form.fields textarea{width:100%;border:1px solid #bbb;padding:11px 12px;background:#fff}
 form.fields .req:after{content:" *";color:#c0392b}
+.pass-wrap{display:flex;gap:8px;align-items:stretch}
+.pass-wrap input{flex:1}
+.pass-toggle{background:#fff;border:1px solid #bbb;padding:0 14px;cursor:pointer;font-size:13px;border-radius:2px}
+.pass-toggle:hover{border-color:#111}
+.link-btn{background:none;border:0;color:var(--rose-d);cursor:pointer;padding:0;font-size:14px;text-decoration:underline}
+.form-msg{color:#b03a2e;font-size:13px;margin-top:8px;min-height:16px}
+.pass-rules{list-style:none;margin:8px 0 0;padding:0;font-size:12.5px;color:#b03a2e}
+.pass-rules li{padding:1px 0}
+.pass-rules li.ok{color:#3d7a44}
 .paybox{background:var(--beige2);border:1px solid var(--line);padding:14px;margin:12px 0;font-size:14px}
 .notice{background:var(--rose);color:#fff;padding:14px 18px;margin:20px auto 0;max-width:1240px;font-size:15px}
 .notice a{text-decoration:underline}
