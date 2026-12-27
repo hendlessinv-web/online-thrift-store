@@ -50,7 +50,7 @@ function toggleWish(id,btn){
   saveWish(w); if(btn) btn.classList.toggle('active',w.includes(Number(id)));
 }
 function cartCount(){return cart().reduce((a,i)=>a+i.qty,0)}
-function renderBadge(){const b=$('#cart-badge');if(b)b.textContent=cartCount();}
+function renderBadge(){const b=$('#cart-badge');if(b){const n=cartCount();b.textContent=n;b.style.display=n?'grid':'none';}}
 function cardHtml(p){
   const w=wish().includes(p.id);
   const mx=maxQty(p),full=mx>0&&cartQtyOf(p.id)>=mx;
@@ -69,8 +69,8 @@ function headerHtml(){
     <a class="logo" href="index.html"><span class="small">ONLINE</span><span class="big">THRIFT STORE</span></a>
     <div class="head-icons">
       <button class="icon-btn" aria-label="Search" onclick="document.getElementById('searchbar').classList.toggle('open')">⌕</button>
-      <a class="icon-btn" aria-label="My account" href="account.html">◯</a>
-      <a class="icon-btn" aria-label="Cart" href="cart.html">🛒<span class="badge" id="cart-badge">${cartCount()}</span></a>
+      <a class="icon-btn login-link" aria-label="Log in or register" href="account.html">${(()=>{try{const u=JSON.parse(localStorage.getItem('ots_user')||'null');return u?esc(u.name||(u.email||'').split('@')[0]||'My Account'):'Log in / Register';}catch(e){return 'Log in / Register';}})()}</a>
+      <a class="icon-btn" aria-label="Cart" href="cart.html">🛒<span class="badge" id="cart-badge" style="display:${cartCount()?'grid':'none'}">${cartCount()}</span></a>
     </div>
   </div>
   <div class="wrap searchbar" id="searchbar"><form action="shop.html"><input name="q" placeholder="Search products…" value="${esc(q.get('q')||'')}"><button class="btn" type="submit">Search</button></form></div>
