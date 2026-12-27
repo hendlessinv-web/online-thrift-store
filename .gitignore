@@ -1,0 +1,7 @@
+# Backend database — contains admin password hash + session tokens. Never commit.
+backend/store.db
+backend/store.db-journal
+__pycache__/
+*.pyc
+Thumbs.db
+.DS_Store

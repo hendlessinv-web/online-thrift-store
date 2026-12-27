@@ -1,0 +1,40 @@
+<!doctype html><html lang="en-ZA"><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>👜</text></svg>"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checkout – Online Thrift Store</title><link rel="stylesheet" href="assets/style.css"><link href="https://fonts.googleapis.com/css?family=Poppins:300,400,600,800&family=Roboto:400,700&display=swap" rel="stylesheet"></head>
+<body data-page="checkout"><header id="site-header"></header>
+<div class="page-head"><div class="wrap"><div class="crumbs"><a href="index.html">Home</a> / Checkout</div><h1>Checkout</h1></div></div>
+<main class="wrap" id="checkout-wrap">
+<form id="co-form" class="fields"><div class="two">
+<div>
+<h3>Billing details</h3>
+<label class="req">First name</label><input required name="billing_first_name">
+<label class="req">Last name</label><input required name="billing_last_name">
+<label>Company name (optional)</label><input name="billing_company">
+<label class="req">Country / Region</label><select name="billing_country"><option>South Africa</option></select>
+<label class="req">Street address</label><input required name="billing_address_1" placeholder="House number and street name">
+<label>Apartment, suite, unit, etc. (optional)</label><input name="billing_address_2">
+<label class="req">Town / City</label><input required name="billing_city">
+<label class="req">Province</label><select required name="billing_state"><option value="">Select an option…</option><option>Eastern Cape</option><option>Free State</option><option>Gauteng</option><option>KwaZulu-Natal</option><option>Limpopo</option><option>Mpumalanga</option><option>Northern Cape</option><option>North West</option><option>Western Cape</option></select>
+<label class="req">Postcode / ZIP</label><input required name="billing_postcode">
+<label class="req">Phone</label><input required name="billing_phone">
+<label class="req">Email address</label><input required type="email" name="billing_email">
+<label><input type="checkbox" name="createaccount" style="width:auto"> Create an account?</label>
+<label><input type="checkbox" id="ship-diff" style="width:auto"> Ship to a different address?</label>
+<div id="ship-fields" style="display:none">
+<label>Shipping first name</label><input name="shipping_first_name"><label>Shipping last name</label><input name="shipping_last_name">
+<label>Shipping street address</label><input name="shipping_address_1"><label>Shipping town / city</label><input name="shipping_city">
+</div>
+<label>Order notes (optional)</label><textarea name="order_comments" rows="3"></textarea>
+</div>
+<div class="panel"><h3>Your order</h3><div id="order-summary"></div>
+<p id="ship-total-note" style="color:#777"></p>
+<h3 style="margin-top:20px">Payment</h3>
+<label><input type="radio" name="payment_method" value="bacs" checked style="width:auto"> <b>Direct bank transfer</b></label>
+<div class="paybox">Make your payment directly into our bank account. Please use your Order ID as the payment reference. Your order will not be shipped until the funds have cleared in our account. Kindly send proof of payment to <b>thethriftgiv001@gmail.com</b> or WhatsApp <b>074 377 2021</b>.</div>
+<p style="font-size:13px;color:#666">Your personal data will be used to process your order, support your experience throughout this website, and for other purposes described in our <a href="info.html?page=privacy-policy">privacy policy</a>.</p>
+<label><input required type="checkbox" name="terms" style="width:auto"> I have read and agree to the website <a href="info.html?page=terms-of-service">terms and conditions</a></label>
+<button class="btn rose" style="width:100%;margin-top:16px;padding:16px">PLACE ORDER</button>
+<p style="font-size:12px;color:#999">Demo clone: placing an order only saves it in this browser — nothing is charged or sent.</p>
+</div></div></form></main>
+<div id="site-footer"></div>
+<script>document.getElementById('ship-diff')?.addEventListener('change',e=>{document.getElementById('ship-fields').style.display=e.target.checked?'block':'none'});</script>
+<script src="assets/app.js"></script></body></html>

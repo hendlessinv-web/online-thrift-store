@@ -1,0 +1,47 @@
+<!doctype html><html lang="en-ZA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin – Online Thrift Store</title><link rel="stylesheet" href="/assets/style.css">
+<style>body{font-family:Poppins,Roboto,Arial,sans-serif;margin:0}.box{max-width:900px;margin:30px auto;padding:0 20px}.box input,.box textarea{width:100%;padding:10px;border:1px solid #bbb;margin:4px 0 12px;box-sizing:border-box}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #e6e1da;padding:8px;text-align:left;font-size:14px}.err{color:#b03a2e}.ok{color:#3d7a44}button{cursor:pointer}</style></head>
+<body><div class="box">
+<h1>Online Thrift Store — Admin</h1>
+<div id="login-box"><h2>Login</h2><form id="login-form"><label>Username</label><input id="u" required autocomplete="username"><label>Password</label><input id="p" type="password" required autocomplete="current-password"><button class="btn" type="submit">LOG IN</button> <span id="login-msg" class="err"></span></form>
+<p style="color:#888;font-size:13px">First run defaults: <code>admin</code> / <code>admin123</code> — change via <code>ADMIN_PASSWORD</code> env var before first start.</p></div>
+<div id="admin-box" style="display:none">
+<p>Logged in as <b id="who"></b> · <button id="logout" type="button">Log out</button> · <a href="/">← View store</a></p>
+<h2>Add / edit product</h2>
+<form id="prod-form"><input type="hidden" id="f-id">
+<label>Name</label><input id="f-name">
+<label>Price (R)</label><input id="f-price" type="number" step="0.01">
+<label>Regular price (R) — higher than price = sale</label><input id="f-regular" type="number" step="0.01">
+<label>Short description</label><textarea id="f-desc" rows="3"></textarea>
+<label>In stock? (1/0)</label><input id="f-stock" value="1">
+<label>Stock quantity (leave blank if unlimited)</label><input id="f-stockqty" type="number" min="0" placeholder="1">
+<label><input type="checkbox" id="f-soldind" style="width:auto"> Sold individually — limit 1 per order (single thrift piece)</label>
+<label>Categories (comma-separated slugs, e.g. bags,women)</label><input id="f-cats" placeholder="bags,women">
+<label>First image URL</label><input id="f-img" placeholder="https://…">
+<button class="btn" type="submit">SAVE PRODUCT</button> <span id="prod-msg" class="ok"></span></form>
+<h2>Products (<span id="pcount"></span>)</h2>
+<table><tr><th>ID</th><th>Name</th><th>Price</th><th>Stock</th><th></th></tr><tbody id="plist"></tbody></table>
+<h2>Orders</h2>
+<table><tr><th>Order</th><th>Date</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th></tr><tbody id="olist"></tbody></table>
+</div></div>
+<script>
+const $=s=>document.querySelector(s);
+async function api(path,opts={}){const r=await fetch(path,{headers:{'Content-Type':'application/json'},...opts});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||r.status);return d;}
+async function showAdmin(user){
+  $('#login-box').style.display='none';$('#admin-box').style.display='block';$('#who').textContent=user;
+  const products=await api('/api/products');$('#pcount').textContent=products.length;
+  $('#plist').innerHTML=products.slice(0,200).map(p=>`<tr><td>${p.id}</td><td>${esc(p.name)}</td><td>R ${Number(p.price).toFixed(2)}</td><td>${p.in_stock?'Yes':'No'}</td><td><button onclick="editP(${p.id})">Edit</button> <button onclick="delP(${p.id})">Delete</button></td></tr>`).join('')+(products.length>200?'<tr><td colspan=5>…showing first 200</td></tr>':'');
+  const orders=await api('/api/admin/orders');
+  $('#olist').innerHTML=orders.length?orders.map(o=>`<tr><td>${o.id}</td><td>${o.created_at}</td><td>${esc((o.customer.billing_first_name||'')+' '+(o.customer.billing_last_name||''))}<br>${esc(o.customer.billing_email||'')}</td><td>${o.items.map(i=>esc(i.name)+' ×'+i.qty).join('<br>')}</td><td>R ${Number(o.total).toFixed(2)}</td><td>${o.status}</td></tr>`).join(''):'<tr><td colspan=6>No orders yet.</td></tr>';
+}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+window.editP=async id=>{const p=await api('/api/products/'+id);$('#f-id').value=p.id;$('#f-name').value=p.name;$('#f-price').value=p.price;$('#f-regular').value=p.regular_price||'';$('#f-desc').value=p.short_description||'';$('#f-stock').value=p.in_stock?1:0;$('#f-stockqty').value=p.stock_qty??'';$('#f-soldind').checked=!!p.sold_individually;$('#f-cats').value=(p.categories||[]).map(c=>c.slug).join(',');$('#f-img').value=(p.images||[])[0]?.src||'';window.scrollTo(0,0);};
+window.delP=async id=>{if(!confirm('Delete product '+id+'?'))return;await api('/api/admin/products/'+id,{method:'DELETE'});location.reload();};
+$('#login-form').addEventListener('submit',async e=>{e.preventDefault();try{const d=await api('/api/admin/login',{method:'POST',body:JSON.stringify({username:$('#u').value,password:$('#p').value})});showAdmin(d.user);}catch(err){$('#login-msg').textContent=err.message;}});
+$('#logout').addEventListener('click',async()=>{await api('/api/admin/logout',{method:'POST'});location.reload();});
+$('#prod-form').addEventListener('submit',async e=>{e.preventDefault();const id=$('#f-id').value;
+  const cats=$('#f-cats').value.split(',').map(s=>s.trim()).filter(Boolean).map(slug=>({id:0,name:slug,slug}));
+  const payload={name:$('#f-name').value,price:parseFloat($('#f-price').value||0),regular_price:parseFloat($('#f-regular').value||$('#f-price').value||0),sale_price:parseFloat($('#f-price').value||0),on_sale:parseFloat($('#f-regular').value||0)>parseFloat($('#f-price').value||0),in_stock:Number($('#f-stock').value||1),stock_qty:$('#f-stockqty').value===''?'':Number($('#f-stockqty').value),sold_individually:$('#f-soldind').checked,short_description:$('#f-desc').value,categories:cats,images:$('#f-img').value?[{src:$('#f-img').value,alt:$('#f-name').value}]:[]};
+  try{await api(id?'/api/admin/products/'+id:'/api/admin/products',{method:'POST',body:JSON.stringify(payload)});$('#prod-msg').textContent='Saved.';setTimeout(()=>location.reload(),600);}catch(err){$('#prod-msg').textContent=err.message;$('#prod-msg').className='err';}});
+api('/api/admin/me').then(d=>showAdmin(d.user)).catch(()=>{});
+</script></body></html>
