@@ -113,15 +113,6 @@ form.fields .req:after{content:" *";color:#c0392b}
 .empty{text-align:center;padding:70px 20px;color:#666}
 .prose{max-width:860px;padding:30px 0 60px;line-height:1.75;color:#333}
 .prose h2{margin-top:34px}
-.faq-acc{border:1px solid var(--line)}
-.faq-acc details{border-bottom:1px solid var(--line)}
-.faq-acc details:last-child{border-bottom:0}
-.faq-acc summary{cursor:pointer;list-style:none;padding:16px 18px;font-weight:600;font-size:15px;display:flex;justify-content:space-between;gap:14px;background:#fff}
-.faq-acc summary::-webkit-details-marker{display:none}
-.faq-acc summary:after{content:"+";font-size:20px;line-height:1;color:var(--rose-d);flex:none}
-.faq-acc details[open ] summary:after{content:"−"}
-.faq-acc summary:hover{background:var(--beige2)}
-.faq-body{padding:4px 18px 18px;line-height:1.75;color:#333}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:#171717;color:#fff;padding:13px 20px;border-radius:3px;z-index:99;transition:.3s;opacity:0;font-size:14px}
 .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.tiles,.banners{grid-template-columns:1fr}.shop-layout,.prod-layout,.two{grid-template-columns:1fr}footer.site .cols{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:36px}.logo .big{font-size:26px}.topbar .phone{font-size:15px}}
