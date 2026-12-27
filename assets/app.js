@@ -32,7 +32,10 @@ function maxQty(p){
 function cartQtyOf(id){const i=cart().find(x=>x.id===Number(id));return i?i.qty:0;}
 function refreshAddButtons(id){
   const p=byId(id); if(!p) return; const mx=maxQty(p),full=cartQtyOf(id)>=mx;
-  $$(`[data-add="${p.id}"]`).forEach(b=>{b.disabled=full;if(b.classList.contains('add'))b.textContent=full?(mx<=1?'In cart — only 1 available':'In cart — max reached'):'Add to cart';});
+  $$(`[data-add="${p.id}"]`).forEach(b=>{
+    if(b.classList.contains('add')){b.disabled=full;b.textContent=full?(mx<=1?'In cart — only 1 available':'In cart — max reached'):'Add to cart';}
+    else{b.disabled=false;} // item-page ADD TO CART stays directly clickable (stock cap enforced in addToCart + server)
+  });
 }
 function addToCart(id,qty=1){
   const p=byId(id); if(!p||!p.in_stock){toast('This item is out of stock');return;}
